@@ -27,7 +27,7 @@ import java.util.List;
 public class SecurityConfig {
     private final JwtAuthenticationFilter jwtFilter;
 
-    @Value("${fitzone.cors.allowed-origin-patterns:http://localhost:*,http://127.0.0.1:*,http://[::1]:*}")
+    @Value("${fitzone.cors.allowed-origin-patterns:https://gym-management-system-mu-dun.vercel.app,http://localhost:,http://127.0.0.1:,http://[::1]:*}")
     private String allowedOriginPatterns;
 
     public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
