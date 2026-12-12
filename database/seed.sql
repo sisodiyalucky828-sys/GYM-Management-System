@@ -3,7 +3,7 @@
 -- via DataSeeder.java so passwords use real BCrypt hashes.
 -- You may execute schema.sql first, and Spring Boot will verify/seed data on boot.
 
-USE fitzone_db;
+USE FOTZONE_DB;
 
 INSERT IGNORE INTO membership_plans (name, duration_months, price, description, is_popular, active) VALUES
 ('1 Month', 1, 2499.00, 'Flexible monthly access with full floor, locker, and initial InBody assessment.', 0, 1),
