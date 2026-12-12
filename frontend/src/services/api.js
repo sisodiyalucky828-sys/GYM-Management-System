@@ -1,5 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
-
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'https://gym-management-system-2u79.onrender.com').replace(/\/+$/, '');
 async function request(path, options = {}) {
   const token = options.skipAuth ? null : localStorage.getItem('fitzone_token');
   const headers = new Headers(options.headers || {});
