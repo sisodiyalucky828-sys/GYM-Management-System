@@ -11,7 +11,7 @@ import {
   MapPin,
   ShieldAlert,
 } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, resolveMediaUrl } from '../../services/api';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
@@ -243,7 +243,7 @@ export default function MembersPage() {
                         <div className="flex items-center gap-3">
                           {m.photoUrl ? (
                             <img
-                              src={m.photoUrl}
+                              src={resolveMediaUrl(m.photoUrl)}
                               alt={m.fullName}
                               className="h-10 w-10 rounded-xl object-cover border border-zinc-200 dark:border-zinc-700"
                             />
@@ -483,7 +483,7 @@ export default function MembersPage() {
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
               {profileMember.photoUrl ? (
                 <img
-                  src={profileMember.photoUrl}
+                  src={resolveMediaUrl(profileMember.photoUrl)}
                   alt={profileMember.fullName}
                   className="h-16 w-16 rounded-2xl object-cover"
                 />

@@ -1,11 +1,12 @@
 
-cd import { useState } from 'react';
+import { useState } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ProgramsAndSchedule from './components/ProgramsAndSchedule';
 import Pricing from './components/Pricing';
 import TrainersAndStories from './components/TrainersAndStories';
 import ContactSection from './components/ContactSection';
+
 import TrialModal from './components/TrialModal';
 import Footer from './components/Footer';
 

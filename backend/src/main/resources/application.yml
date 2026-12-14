@@ -33,7 +33,7 @@ fitzone:
   seed:
     demo-data: ${FITZONE_SEED_DEMO_DATA:false}
   cors:
-    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*,http://[::1]:*}
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:https://gym-management-system-mu-dun.vercel.app,https://*.vercel.app,http://localhost:*,http://127.0.0.1:*,http://[::1]:*}
   jwt:
     secret: ${JWT_SECRET:fitzone-super-secure-hmac-256-jwt-secret-key-2026}
     expiration-ms: 86400000

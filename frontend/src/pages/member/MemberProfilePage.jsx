@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Save, Upload } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, resolveMediaUrl } from '../../services/api';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
@@ -76,7 +76,7 @@ export default function MemberProfilePage() {
         <div className="flex items-center gap-4">
           {member?.photoUrl ? (
             <img
-              src={member.photoUrl}
+              src={resolveMediaUrl(member.photoUrl)}
               alt={member.fullName}
               className="h-16 w-16 rounded-2xl object-cover border border-zinc-200 dark:border-zinc-700"
             />

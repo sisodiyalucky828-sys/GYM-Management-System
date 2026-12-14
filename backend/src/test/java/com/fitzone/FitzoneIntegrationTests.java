@@ -199,7 +199,21 @@ class FitzoneIntegrationTests {
 
     @Test
     void corsPreflightAndMemberRegistrationWorkAcrossLocalOrigins() throws Exception {
-        for (String origin : List.of("http://localhost:5173", "http://127.0.0.1:5173", "http://[::1]:5173", "http://localhost:5174")) {
+        for (String origin : List.of(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "http://[::1]:5173",
+                "http://localhost:5174",
+                "https://gym-management-system-mu-dun.vercel.app",
+                "https://gym-management-system-preview.vercel.app")) {
+            mockMvc.perform(options("/api/auth/login")
+                            .header("Origin", origin)
+                            .header("Access-Control-Request-Method", "POST")
+                            .header("Access-Control-Request-Headers", "content-type,authorization"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Access-Control-Allow-Origin", origin))
+                    .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+
             mockMvc.perform(options("/api/auth/register")
                             .header("Origin", origin)
                             .header("Access-Control-Request-Method", "POST")

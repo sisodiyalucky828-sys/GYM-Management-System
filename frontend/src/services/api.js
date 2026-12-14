@@ -1,4 +1,25 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'https://gym-management-system-2u79.onrender.com').replace(/\/+$/, '');
+function resolveApiBase() {
+  const configured = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '').trim();
+  if (configured) {
+    const clean = configured.replace(/\/+$/, '');
+    return clean.endsWith('/api') ? clean : `${clean}/api`;
+  }
+  return import.meta.env.DEV
+    ? '/api'
+    : 'https://gym-management-system-2u79.onrender.com/api';
+}
+
+const API_BASE = resolveApiBase();
+
+export function resolveMediaUrl(url) {
+  if (!url) return '';
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  if (API_BASE.startsWith('http') && url.startsWith('/')) {
+    const origin = API_BASE.replace(/\/api$/, '');
+    return `${origin}${url}`;
+  }
+  return url;
+}
 async function request(path, options = {}) {
   const token = options.skipAuth ? null : localStorage.getItem('fitzone_token');
   const headers = new Headers(options.headers || {});
