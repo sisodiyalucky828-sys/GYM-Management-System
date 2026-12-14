@@ -19,23 +19,44 @@ export default function AuthPage({ mode = 'login' }) {
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [registerUnlocked, setRegisterUnlocked] = useState(false);
 
-  useEffect(() => {
-    api.public.homeOverview().catch(() => {});
-  }, []);
-
-  const [form, setForm] = useState({
+  const emptyForm = {
     fullName: '',
     email: '',
     password: '',
     phone: '',
     address: '',
     emergencyContact: '',
-  });
+  };
+
+  const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    api.public.homeOverview().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    setForm({
+      fullName: '',
+      email: '',
+      password: '',
+      phone: '',
+      address: '',
+      emergencyContact: '',
+    });
+    setError('');
+    setShowPass(false);
+    setRegisterUnlocked(false);
+  }, [isRegister]);
+
+  const updateField = (field, value) => {
+    setError('');
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
 
   const handleChange = (e) => {
-    setError('');
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    updateField(e.target.name, e.target.value);
   };
 
   const handleSubmit = async (e) => {
@@ -129,7 +150,12 @@ export default function AuthPage({ mode = 'login' }) {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} autoComplete="on" className="space-y-4">
+            <form
+              key={mode}
+              onSubmit={handleSubmit}
+              autoComplete={isRegister ? 'off' : 'on'}
+              className="space-y-4"
+            >
               {isRegister && (
                 <>
                   <div>
@@ -141,7 +167,7 @@ export default function AuthPage({ mode = 'login' }) {
                       <input
                         type="text"
                         name="fullName"
-                        autoComplete="name"
+                        autoComplete="off"
                         required
                         value={form.fullName}
                         onChange={handleChange}
@@ -160,7 +186,7 @@ export default function AuthPage({ mode = 'login' }) {
                         <input
                           type="tel"
                           name="phone"
-                          autoComplete="tel"
+                          autoComplete="off"
                           required
                           value={form.phone}
                           onChange={handleChange}
@@ -192,7 +218,7 @@ export default function AuthPage({ mode = 'login' }) {
                       <input
                         type="text"
                         name="address"
-                        autoComplete="street-address"
+                        autoComplete="off"
                         value={form.address}
                         onChange={handleChange}
                         placeholder="Indiranagar, Bengaluru"
@@ -210,13 +236,17 @@ export default function AuthPage({ mode = 'login' }) {
                 <div className="relative">
                   <Mail className="h-4 w-4 text-zinc-400 absolute left-3.5 top-3.5" />
                   <input
+                    id={isRegister ? 'register-email' : 'login-email'}
                     type="email"
-                    name="email"
-                    autoComplete="email"
+                    name={isRegister ? 'memberRegisterEmail' : 'email'}
+                    autoComplete={isRegister ? 'off' : 'email'}
+                    readOnly={isRegister && !registerUnlocked}
+                    onPointerDown={isRegister ? () => setRegisterUnlocked(true) : undefined}
+                    onFocus={isRegister ? () => setRegisterUnlocked(true) : undefined}
                     required
                     value={form.email}
-                    onChange={handleChange}
-                    placeholder="Enter your email"
+                    onChange={(e) => updateField('email', e.target.value)}
+                    placeholder={isRegister ? 'Enter member Gmail / email' : 'Enter your email'}
                     className="w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-4 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-white focus:border-orange-500 outline-none"
                   />
                 </div>
@@ -229,14 +259,18 @@ export default function AuthPage({ mode = 'login' }) {
                 <div className="relative">
                   <Lock className="h-4 w-4 text-zinc-400 absolute left-3.5 top-3.5" />
                   <input
+                    id={isRegister ? 'register-password' : 'login-password'}
                     type={showPass ? 'text' : 'password'}
-                    name="password"
+                    name={isRegister ? 'memberRegisterPassword' : 'password'}
                     autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    readOnly={isRegister && !registerUnlocked}
+                    onPointerDown={isRegister ? () => setRegisterUnlocked(true) : undefined}
+                    onFocus={isRegister ? () => setRegisterUnlocked(true) : undefined}
                     required
                     minLength={6}
                     value={form.password}
-                    onChange={handleChange}
-                    placeholder="Enter your password"
+                    onChange={(e) => updateField('password', e.target.value)}
+                    placeholder={isRegister ? 'Create unique member password (6+ chars)' : 'Enter your password'}
                     className="w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-10 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-white focus:border-orange-500 outline-none"
                   />
                   <button

@@ -6,9 +6,11 @@ import com.fitzone.exception.ApiException;
 import com.fitzone.repository.MemberRepository;
 import com.fitzone.repository.UserRepository;
 import com.fitzone.security.JwtService;
+import com.fitzone.service.AccountValidationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -21,16 +23,19 @@ public class AuthController {
     private final MemberRepository memberRepo;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AccountValidationService validationService;
 
     public AuthController(
             UserRepository userRepo,
             MemberRepository memberRepo,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            AccountValidationService validationService) {
         this.userRepo = userRepo;
         this.memberRepo = memberRepo;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.validationService = validationService;
     }
 
     @PostMapping("/login")
@@ -51,21 +56,17 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @Transactional
     public Map<String, Object> register(@RequestBody Map<String, String> body) {
         String fullName = body.getOrDefault("fullName", "").trim();
-        String email = body.getOrDefault("email", "").trim();
+        String email = validationService.normalizeEmail(body.getOrDefault("email", ""));
         String password = body.getOrDefault("password", "");
         String phone = body.getOrDefault("phone", "").trim();
 
         if (fullName.isBlank() || email.isBlank() || password.length() < 6 || phone.isBlank()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Full name, valid email, phone, and 6+ char password are required");
         }
-        if (userRepo.existsByEmailIgnoreCase(email) || memberRepo.existsByEmailIgnoreCase(email)) {
-            throw new ApiException(HttpStatus.CONFLICT, "An account with this email already exists");
-        }
-        if (memberRepo.existsByPhone(phone)) {
-            throw new ApiException(HttpStatus.CONFLICT, "A member with this phone number already exists");
-        }
+        validationService.validateNewMember(email, phone, password);
 
         User user = new User();
         user.setFullName(fullName);

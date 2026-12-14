@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface MemberRepository extends JpaRepository<Member, Long> {
     Optional<Member> findByUserId(Long userId);
     Optional<Member> findByEmailIgnoreCase(String email);
+    Optional<Member> findByPhone(String phone);
     boolean existsByEmailIgnoreCase(String email);
     boolean existsByPhone(String phone);
     long countByJoiningDateGreaterThanEqual(LocalDate date);

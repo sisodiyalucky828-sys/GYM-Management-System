@@ -6,6 +6,7 @@ import com.fitzone.entity.Payment;
 import com.fitzone.entity.User;
 import com.fitzone.exception.ApiException;
 import com.fitzone.repository.*;
+import com.fitzone.service.AccountValidationService;
 import com.fitzone.service.MembershipService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -29,6 +30,7 @@ public class AdminMemberController {
     private final TrainerAssignmentRepository assignmentRepo;
     private final MembershipService membershipService;
     private final PasswordEncoder passwordEncoder;
+    private final AccountValidationService validationService;
 
     @Value("${fitzone.uploads-dir:uploads}")
     private String uploadsDir;
@@ -39,13 +41,15 @@ public class AdminMemberController {
             MembershipRepository membershipRepo,
             TrainerAssignmentRepository assignmentRepo,
             MembershipService membershipService,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            AccountValidationService validationService) {
         this.memberRepo = memberRepo;
         this.userRepo = userRepo;
         this.membershipRepo = membershipRepo;
         this.assignmentRepo = assignmentRepo;
         this.membershipService = membershipService;
         this.passwordEncoder = passwordEncoder;
+        this.validationService = validationService;
     }
 
     @GetMapping
@@ -94,21 +98,17 @@ public class AdminMemberController {
     public Map<String, Object> create(@RequestBody Map<String, Object> body) {
         String fullName = String.valueOf(body.getOrDefault("fullName", "")).trim();
         String phone = String.valueOf(body.getOrDefault("phone", "")).trim();
-        String email = String.valueOf(body.getOrDefault("email", "")).trim();
+        String email = validationService.normalizeEmail(String.valueOf(body.getOrDefault("email", "")));
 
         if (fullName.isBlank() || phone.isBlank() || email.isBlank()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Full name, phone, and email are required");
-        }
-        if (memberRepo.existsByEmailIgnoreCase(email) || userRepo.existsByEmailIgnoreCase(email)) {
-            throw new ApiException(HttpStatus.CONFLICT, "Email already registered");
-        }
-        if (memberRepo.existsByPhone(phone)) {
-            throw new ApiException(HttpStatus.CONFLICT, "Phone number already registered");
         }
 
         String rawPassword = body.get("password") != null && !String.valueOf(body.get("password")).isBlank()
                 ? String.valueOf(body.get("password"))
                 : "Member@123";
+
+        validationService.validateNewMember(email, phone, rawPassword);
 
         User user = new User();
         user.setFullName(fullName);
@@ -149,8 +149,17 @@ public class AdminMemberController {
         Member m = memberRepo.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Member not found"));
         if (body.get("fullName") != null) m.setFullName(String.valueOf(body.get("fullName")).trim());
-        if (body.get("phone") != null) m.setPhone(String.valueOf(body.get("phone")).trim());
-        if (body.get("email") != null) m.setEmail(String.valueOf(body.get("email")).trim());
+        if (body.get("phone") != null) {
+            String newPhone = String.valueOf(body.get("phone")).trim();
+            validationService.validateUniquePhone(newPhone, m.getId());
+            m.setPhone(newPhone);
+        }
+        if (body.get("email") != null) {
+            String newEmail = validationService.normalizeEmail(String.valueOf(body.get("email")));
+            Long userId = m.getUser() != null ? m.getUser().getId() : null;
+            validationService.validateMemberEmailUniqueAndNotAdmin(newEmail, userId, m.getId());
+            m.setEmail(newEmail);
+        }
         if (body.get("address") != null) m.setAddress(String.valueOf(body.get("address")));
         if (body.get("emergencyContact") != null) m.setEmergencyContact(String.valueOf(body.get("emergencyContact")));
         if (body.get("joiningDate") != null && !String.valueOf(body.get("joiningDate")).isBlank()) {

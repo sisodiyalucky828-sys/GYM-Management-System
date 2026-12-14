@@ -6,6 +6,7 @@ import com.fitzone.exception.ApiException;
 import com.fitzone.repository.GymSettingsRepository;
 import com.fitzone.repository.UserRepository;
 import com.fitzone.security.JwtService;
+import com.fitzone.service.AccountValidationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,16 +23,19 @@ public class AdminSettingsController {
     private final GymSettingsRepository settingsRepo;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AccountValidationService validationService;
 
     public AdminSettingsController(
             UserRepository userRepo,
             GymSettingsRepository settingsRepo,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            AccountValidationService validationService) {
         this.userRepo = userRepo;
         this.settingsRepo = settingsRepo;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.validationService = validationService;
     }
 
     @GetMapping
@@ -56,15 +60,13 @@ public class AdminSettingsController {
             @RequestBody Map<String, String> body) {
 
         String fullName = body.getOrDefault("fullName", admin.getFullName()).trim();
-        String newEmail = body.getOrDefault("email", admin.getEmail()).trim();
+        String newEmail = validationService.normalizeEmail(body.getOrDefault("email", admin.getEmail()));
         String phone = body.getOrDefault("phone", "").trim();
 
         if (fullName.isBlank() || newEmail.isBlank()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Admin name and email/Gmail are required");
         }
-        if (!newEmail.equalsIgnoreCase(admin.getEmail()) && userRepo.existsByEmailIgnoreCase(newEmail)) {
-            throw new ApiException(HttpStatus.CONFLICT, "That email/Gmail is already used by another account");
-        }
+        validationService.validateAdminEmailUnique(admin, newEmail);
 
         String currentPass = body.getOrDefault("currentPassword", "");
         String newPass = body.getOrDefault("newPassword", "");

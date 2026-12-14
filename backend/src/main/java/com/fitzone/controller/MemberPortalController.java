@@ -3,6 +3,7 @@ package com.fitzone.controller;
 import com.fitzone.entity.*;
 import com.fitzone.exception.ApiException;
 import com.fitzone.repository.*;
+import com.fitzone.service.AccountValidationService;
 import com.fitzone.service.MembershipService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,7 @@ public class MemberPortalController {
     private final ExerciseRepository exerciseRepo;
     private final FitnessProgressRepository progressRepo;
     private final MembershipService membershipService;
+    private final AccountValidationService validationService;
 
     @Value("${fitzone.uploads-dir:uploads}")
     private String uploadsDir;
@@ -45,7 +47,8 @@ public class MemberPortalController {
             NotificationLogRepository notificationRepo,
             ExerciseRepository exerciseRepo,
             FitnessProgressRepository progressRepo,
-            MembershipService membershipService) {
+            MembershipService membershipService,
+            AccountValidationService validationService) {
         this.memberRepo = memberRepo;
         this.userRepo = userRepo;
         this.membershipRepo = membershipRepo;
@@ -56,6 +59,7 @@ public class MemberPortalController {
         this.exerciseRepo = exerciseRepo;
         this.progressRepo = progressRepo;
         this.membershipService = membershipService;
+        this.validationService = validationService;
     }
 
     private Member requireOwnMember(User user) {
@@ -125,7 +129,11 @@ public class MemberPortalController {
             user.setFullName(m.getFullName());
             userRepo.save(user);
         }
-        if (body.get("phone") != null && !body.get("phone").isBlank()) m.setPhone(body.get("phone").trim());
+        if (body.get("phone") != null && !body.get("phone").isBlank()) {
+            String newPhone = body.get("phone").trim();
+            validationService.validateUniquePhone(newPhone, m.getId());
+            m.setPhone(newPhone);
+        }
         if (body.get("address") != null) m.setAddress(body.get("address"));
         if (body.get("emergencyContact") != null) m.setEmergencyContact(body.get("emergencyContact"));
         return memberDto(memberRepo.save(m));

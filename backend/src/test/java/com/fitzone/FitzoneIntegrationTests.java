@@ -261,6 +261,39 @@ class FitzoneIntegrationTests {
                         .header("Authorization", "Bearer " + newToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.member.fullName").value("Priya Nair"));
+
+        // Reusing Admin email on registration MUST fail (409 Conflict)
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Duplicate Admin Email",
+                                "email", "owner@fitzone.fit",
+                                "password", "Member@999",
+                                "phone", "+919876500991"
+                        ))))
+                .andExpect(status().isConflict());
+
+        // Reusing Admin password on registration MUST fail (400 Bad Request)
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Same Password Member",
+                                "email", "unique.member@fitzone.fit",
+                                "password", "Admin@123",
+                                "phone", "+919876500992"
+                        ))))
+                .andExpect(status().isBadRequest());
+
+        // Reusing an already registered Member email MUST fail (409 Conflict)
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Duplicate Member Email",
+                                "email", "PRIYA.NAIR@FITZONE.FIT",
+                                "password", "Member@999",
+                                "phone", "+919876500993"
+                        ))))
+                .andExpect(status().isConflict());
     }
 
     @Test

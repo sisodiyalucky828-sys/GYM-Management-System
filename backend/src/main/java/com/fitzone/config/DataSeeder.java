@@ -166,17 +166,38 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void ensureAdminUser(String fullName, String email, String phone, String rawPassword) {
-        User admin = userRepo.findByEmailIgnoreCase(email).orElse(null);
-        if (admin == null && !"owner@fitzone.fit".equalsIgnoreCase(email)) {
+        String normalizedEmail = email.trim().toLowerCase();
+        User admin = userRepo.findByEmailIgnoreCase(normalizedEmail).orElse(null);
+
+        if (admin != null && admin.getRole() != User.Role.ADMIN) {
+            // If the configured admin email was accidentally registered as a Member earlier,
+            // unlink that Member record and promote/keep the account strictly as Admin.
+            memberRepo.findByUserId(admin.getId()).ifPresent(m -> {
+                m.setUser(null);
+                m.setEmail("archived+" + m.getId() + "@fitzone.local");
+                memberRepo.save(m);
+            });
+        }
+
+        if (admin == null && !"owner@fitzone.fit".equalsIgnoreCase(normalizedEmail)) {
             admin = userRepo.findByEmailIgnoreCase("owner@fitzone.fit")
                     .filter(u -> u.getRole() == User.Role.ADMIN)
                     .orElse(null);
         }
         if (admin == null) {
-            admin = new User();
+            admin = userRepo.findByRole(User.Role.ADMIN).stream().findFirst().orElseGet(User::new);
         }
+
+        final Long adminId = admin.getId();
+        memberRepo.findByEmailIgnoreCase(normalizedEmail).ifPresent(m -> {
+            if (m.getUser() == null || !m.getUser().getId().equals(adminId)) {
+                m.setEmail("archived+" + m.getId() + "@fitzone.local");
+                memberRepo.save(m);
+            }
+        });
+
         admin.setFullName(fullName);
-        admin.setEmail(email);
+        admin.setEmail(normalizedEmail);
         admin.setPhone(phone);
         admin.setRole(User.Role.ADMIN);
         if (admin.getPasswordHash() == null || !passwordEncoder.matches(rawPassword, admin.getPasswordHash())) {
@@ -184,7 +205,7 @@ public class DataSeeder implements CommandLineRunner {
         }
         User saved = userRepo.save(admin);
 
-        if (!"owner@fitzone.fit".equalsIgnoreCase(email)) {
+        if (!"owner@fitzone.fit".equalsIgnoreCase(normalizedEmail)) {
             userRepo.findByEmailIgnoreCase("owner@fitzone.fit")
                     .filter(u -> u.getRole() == User.Role.ADMIN && !u.getId().equals(saved.getId()))
                     .ifPresent(userRepo::delete);
