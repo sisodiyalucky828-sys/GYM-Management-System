@@ -74,10 +74,8 @@ public class DataSeeder implements CommandLineRunner {
             settingsRepo.save(gs);
         }
 
-        // Always ensure Admin user exists and password matches Admin@123
         ensureAdminUser("Vikram Singh (Owner)", "owner@fitzone.fit", "+91 98765 43210", "Admin@123");
 
-        // Ensure the 5 standard Membership Plans exist
         MembershipPlan p1 = planRepo.findByNameIgnoreCase("1 Month")
                 .orElseGet(() -> createPlan("1 Month", 1, "2499.00", "Flexible monthly access with full floor and InBody scan.", false));
         MembershipPlan p3 = planRepo.findByNameIgnoreCase("3 Months")
@@ -93,12 +91,10 @@ public class DataSeeder implements CommandLineRunner {
             return;
         }
 
-        // 3. Seed Demo Trainers
         Trainer t1 = createTrainer("Vikram Rathore", "+91 98201 11223", "vikram.coach@fitzone.fit", "Strength & Powerlifting (CSCS)", 9, "Mon–Sat • 6 AM – 2 PM");
         Trainer t2 = createTrainer("Meera Krishnan", "+91 98201 44556", "meera.coach@fitzone.fit", "HIIT & Boxing Conditioning", 7, "Mon–Sat • 4 PM – 9 PM");
         Trainer t3 = createTrainer("Kabir Malhotra", "+91 98201 77889", "kabir.coach@fitzone.fit", "Body Recomposition & Mobility", 8, "Tue–Sun • 7 AM – 4 PM");
 
-        // 4. Seed Workout Plans & Exercises
         WorkoutPlan wp1 = createWorkout("Lean Strength 4-Day Split", "Muscle & Strength", WorkoutPlan.Difficulty.INTERMEDIATE,
                 "Mon: Upper Push | Tue: Lower Squat | Thu: Upper Pull | Sat: Posterior & Conditioning", t1);
         WorkoutPlan wp2 = createWorkout("Metabolic Shred 5-Day", "Fat Loss & Endurance", WorkoutPlan.Difficulty.INTERMEDIATE,
@@ -108,7 +104,6 @@ public class DataSeeder implements CommandLineRunner {
 
         seedExercises();
 
-        // 5. Seed Members (covering Active, 7-day expiring, 3-day expiring, and Expired)
         Member m1 = createMemberWithUser("Aarav Sharma", "+91 98765 11101", "aarav@fitzone.fit",
                 "Indiranagar, Bengaluru", LocalDate.now().minusMonths(4), "+91 98765 99901", wp1, "Member@123");
         Member m2 = createMemberWithUser("Diya Patel", "+91 98765 22202", "diya@fitzone.fit",
@@ -118,31 +113,26 @@ public class DataSeeder implements CommandLineRunner {
         Member m4 = createMemberWithUser("Sneha Kapoor", "+91 98765 44404", "sneha@fitzone.fit",
                 "MG Road, Bengaluru", LocalDate.now().minusMonths(6), "+91 98765 99904", wp1, "Member@123");
 
-        // 6. Seed Memberships
         Membership ms1 = createMembership(m1, p6, LocalDate.now().minusMonths(2), LocalDate.now().plusMonths(4), Membership.Status.ACTIVE, Membership.PaymentStatus.PAID);
         Membership ms2 = createMembership(m2, p3, LocalDate.now().minusDays(83), LocalDate.now().plusDays(7), Membership.Status.EXPIRING_SOON, Membership.PaymentStatus.PAID);
         Membership ms3 = createMembership(m3, p1, LocalDate.now().minusDays(27), LocalDate.now().plusDays(3), Membership.Status.EXPIRING_SOON, Membership.PaymentStatus.PENDING);
         Membership ms4 = createMembership(m4, p12, LocalDate.now().minusMonths(12), LocalDate.now().minusDays(2), Membership.Status.EXPIRED, Membership.PaymentStatus.PAID);
 
-        // 7. Trainer Assignments
         assignTrainer(m1, t1, "Mon / Wed / Fri • 7:00 AM", "Focus on squat depth & upper hypertrophy");
         assignTrainer(m2, t2, "Tue / Thu / Sat • 6:00 PM", "HIIT + heavy bag rounds");
         assignTrainer(m3, t3, "Mon / Thu • 8:00 AM", "Mobility & beginner barbell fundamentals");
 
-        // 8. Attendance (with 2 members currently checked in!)
         seedAttendance(m1, LocalDate.now(), LocalDateTime.now().minusHours(1), null, Attendance.Status.CHECKED_IN);
         seedAttendance(m2, LocalDate.now(), LocalDateTime.now().minusMinutes(35), null, Attendance.Status.CHECKED_IN);
         seedAttendance(m3, LocalDate.now(), LocalDateTime.now().minusHours(4), LocalDateTime.now().minusHours(3), Attendance.Status.CHECKED_OUT);
         seedAttendance(m1, LocalDate.now().minusDays(1), LocalDateTime.now().minusDays(1).withHour(7), LocalDateTime.now().minusDays(1).withHour(8).withMinute(10), Attendance.Status.CHECKED_OUT);
         seedAttendance(m1, LocalDate.now().minusDays(3), LocalDateTime.now().minusDays(3).withHour(7), LocalDateTime.now().minusDays(3).withHour(8).withMinute(5), Attendance.Status.CHECKED_OUT);
 
-        // 9. Payments
         seedPayment("FZ-2026-1001", m1, ms1, p6, "11499.00", Payment.Method.ONLINE, Payment.Status.PAID, true, LocalDateTime.now().minusDays(25));
         seedPayment("FZ-2026-1002", m2, ms2, p3, "6499.00", Payment.Method.UPI, Payment.Status.PAID, false, LocalDateTime.now().minusDays(12));
         seedPayment("FZ-2026-1003", m3, ms3, p1, "2499.00", Payment.Method.CASH, Payment.Status.PENDING, false, null);
         seedPayment("FZ-2026-1004", m4, ms4, p12, "19999.00", Payment.Method.CASH, Payment.Status.PAID, false, LocalDateTime.now().minusDays(45));
 
-        // 10. Fitness Progress
         seedProgress(m1, LocalDate.now().minusWeeks(6), "82.4", "21.0", "100.0", "72.5", "Baseline assessment");
         seedProgress(m1, LocalDate.now().minusWeeks(3), "80.8", "19.2", "112.5", "77.5", "Strength climbing steadily");
         seedProgress(m1, LocalDate.now(), "79.1", "17.8", "122.5", "82.5", "Hit new 5RM squat PR");
@@ -151,7 +141,10 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void ensureAdminUser(String fullName, String email, String phone, String rawPassword) {
-        User admin = userRepo.findByEmail(email).orElseGet(User::new);
+        User admin = userRepo.findAll().stream()
+                .filter(u -> u.getEmail() != null && u.getEmail().equalsIgnoreCase(email))
+                .findFirst()
+                .orElseGet(User::new);
         admin.setFullName(fullName);
         admin.setEmail(email);
         admin.setPhone(phone);
