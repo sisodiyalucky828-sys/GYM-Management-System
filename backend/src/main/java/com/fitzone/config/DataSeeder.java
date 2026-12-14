@@ -31,7 +31,7 @@ public class DataSeeder implements CommandLineRunner {
     private final NotificationService notificationService;
     private final GymSettingsRepository settingsRepo;
 
-    @Value("${fitzone.seed.demo-data:false}")
+    @Value("${fitzone.seed.demo-data:true}")
     private boolean seedDemoData;
 
     public DataSeeder(
@@ -74,40 +74,26 @@ public class DataSeeder implements CommandLineRunner {
             settingsRepo.save(gs);
         }
 
-        // Always ensure Admin user exists if users table is empty
-        if (userRepo.count() == 0) {
-            User admin = new User();
-            admin.setFullName("Vikram Singh (Owner)");
-            admin.setEmail("owner@fitzone.fit");
-            admin.setPhone("+91 98765 43210");
-            admin.setPasswordHash(passwordEncoder.encode("Admin@123"));
-            admin.setRole(User.Role.ADMIN);
-            userRepo.save(admin);
-        }
+        // Always ensure Admin account exists and matches Admin@123 if needed
+        ensureAdminUser("Vikram Singh (Owner)", "owner@fitzone.fit", "+91 98765 43210", "Admin@123");
 
-        // Always ensure the 5 standard Membership Plans exist if empty
-        MembershipPlan p1;
-        MembershipPlan p3;
-        MembershipPlan p6;
-        MembershipPlan p12;
-        if (planRepo.count() == 0) {
-            p1 = createPlan("1 Month", 1, "2499.00", "Flexible monthly access with full floor and InBody scan.", false);
-            p3 = createPlan("3 Months", 3, "6499.00", "90 days of structured programming and group HIIT classes.", false);
-            p6 = createPlan("6 Months", 6, "11499.00", "Most popular transformation tier with bi-weekly assessments.", true);
-            p12 = createPlan("12 Months", 12, "19999.00", "Annual all-access VIP pass + infrared recovery sauna.", false);
-            createPlan("Custom Membership", 0, "3999.00", "Custom corporate, seasonal, or contest-prep duration.", false);
-        } else {
-            p1 = planRepo.findByNameIgnoreCase("1 Month").orElse(null);
-            p3 = planRepo.findByNameIgnoreCase("3 Months").orElse(null);
-            p6 = planRepo.findByNameIgnoreCase("6 Months").orElse(null);
-            p12 = planRepo.findByNameIgnoreCase("12 Months").orElse(null);
-        }
+        // Ensure standard Membership Plans exist
+        MembershipPlan p1 = planRepo.findByNameIgnoreCase("1 Month")
+                .orElseGet(() -> createPlan("1 Month", 1, "2499.00", "Flexible monthly access with full floor and InBody scan.", false));
+        MembershipPlan p3 = planRepo.findByNameIgnoreCase("3 Months")
+                .orElseGet(() -> createPlan("3 Months", 3, "6499.00", "90 days of structured programming and group HIIT classes.", false));
+        MembershipPlan p6 = planRepo.findByNameIgnoreCase("6 Months")
+                .orElseGet(() -> createPlan("6 Months", 6, "11499.00", "Most popular transformation tier with bi-weekly assessments.", true));
+        MembershipPlan p12 = planRepo.findByNameIgnoreCase("12 Months")
+                .orElseGet(() -> createPlan("12 Months", 12, "19999.00", "Annual all-access VIP pass + infrared recovery sauna.", false));
+        planRepo.findByNameIgnoreCase("Custom Membership")
+                .orElseGet(() -> createPlan("Custom Membership", 0, "3999.00", "Custom corporate, seasonal, or contest-prep duration.", false));
 
         if (!seedDemoData || memberRepo.count() > 0) {
             return;
         }
 
-        // 3. Seed Demo Trainers (only when fitzone.seed.demo-data=true)
+        // 3. Seed Demo Trainers
         Trainer t1 = createTrainer("Vikram Rathore", "+91 98201 11223", "vikram.coach@fitzone.fit", "Strength & Powerlifting (CSCS)", 9, "Mon–Sat • 6 AM – 2 PM");
         Trainer t2 = createTrainer("Meera Krishnan", "+91 98201 44556", "meera.coach@fitzone.fit", "HIIT & Boxing Conditioning", 7, "Mon–Sat • 4 PM – 9 PM");
         Trainer t3 = createTrainer("Kabir Malhotra", "+91 98201 77889", "kabir.coach@fitzone.fit", "Body Recomposition & Mobility", 8, "Tue–Sun • 7 AM – 4 PM");
@@ -122,7 +108,7 @@ public class DataSeeder implements CommandLineRunner {
 
         seedExercises();
 
-        // 5. Seed Members (covering Active, 7-day expiring, 3-day expiring, and Expired)
+        // 5. Seed Members
         Member m1 = createMemberWithUser("Aarav Sharma", "+91 98765 11101", "aarav@fitzone.fit",
                 "Indiranagar, Bengaluru", LocalDate.now().minusMonths(4), "+91 98765 99901", wp1, "Member@123");
         Member m2 = createMemberWithUser("Diya Patel", "+91 98765 22202", "diya@fitzone.fit",
@@ -143,7 +129,7 @@ public class DataSeeder implements CommandLineRunner {
         assignTrainer(m2, t2, "Tue / Thu / Sat • 6:00 PM", "HIIT + heavy bag rounds");
         assignTrainer(m3, t3, "Mon / Thu • 8:00 AM", "Mobility & beginner barbell fundamentals");
 
-        // 8. Attendance (with 2 members currently checked in!)
+        // 8. Attendance
         seedAttendance(m1, LocalDate.now(), LocalDateTime.now().minusHours(1), null, Attendance.Status.CHECKED_IN);
         seedAttendance(m2, LocalDate.now(), LocalDateTime.now().minusMinutes(35), null, Attendance.Status.CHECKED_IN);
         seedAttendance(m3, LocalDate.now(), LocalDateTime.now().minusHours(4), LocalDateTime.now().minusHours(3), Attendance.Status.CHECKED_OUT);
@@ -161,8 +147,19 @@ public class DataSeeder implements CommandLineRunner {
         seedProgress(m1, LocalDate.now().minusWeeks(3), "80.8", "19.2", "112.5", "77.5", "Strength climbing steadily");
         seedProgress(m1, LocalDate.now(), "79.1", "17.8", "122.5", "82.5", "Hit new 5RM squat PR");
 
-        // Trigger initial automatic expiry sweep so notifications log has real alerts on boot
         notificationService.runExpirySweep();
+    }
+
+    private void ensureAdminUser(String fullName, String email, String phone, String rawPassword) {
+        User admin = userRepo.findByEmail(email).orElseGet(User::new);
+        admin.setFullName(fullName);
+        admin.setEmail(email);
+        admin.setPhone(phone);
+        admin.setRole(User.Role.ADMIN);
+        if (admin.getPasswordHash() == null || !passwordEncoder.matches(rawPassword, admin.getPasswordHash())) {
+            admin.setPasswordHash(passwordEncoder.encode(rawPassword));
+        }
+        userRepo.save(admin);
     }
 
     private MembershipPlan createPlan(String name, int months, String price, String desc, boolean popular) {
