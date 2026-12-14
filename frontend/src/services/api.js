@@ -31,10 +31,33 @@ async function request(path, options = {}) {
   }
 
   const { skipAuth: _skipAuth, ...fetchOptions } = options;
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...fetchOptions,
-    headers,
-  });
+  const method = (fetchOptions.method || 'GET').toUpperCase();
+  const canRetryNetwork =
+    method === 'GET' || path === '/auth/login' || path === '/auth/register' || path.startsWith('/public/');
+
+  let res;
+  const maxAttempts = canRetryNetwork ? 3 : 1;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        ...fetchOptions,
+        headers,
+      });
+      if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, attempt * 2500));
+        continue;
+      }
+      break;
+    } catch (networkErr) {
+      if (attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, attempt * 2500));
+        continue;
+      }
+      throw new Error(
+        'Unable to reach the server right now (backend may be waking up or blocked by CORS/network). Please wait 20 seconds and try again.'
+      );
+    }
+  }
 
   if (res.status === 204) return null;
 

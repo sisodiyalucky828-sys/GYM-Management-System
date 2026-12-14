@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lock, Mail, User, Phone, MapPin, ShieldAlert, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import BrandLogo from '../components/common/BrandLogo';
 import ThemeToggle from '../components/common/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { api } from '../services/api';
 
 export default function AuthPage({ mode = 'login' }) {
   const isRegister = mode === 'register';
@@ -18,6 +19,10 @@ export default function AuthPage({ mode = 'login' }) {
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.public.homeOverview().catch(() => {});
+  }, []);
 
   const [form, setForm] = useState({
     fullName: '',
@@ -124,7 +129,7 @@ export default function AuthPage({ mode = 'login' }) {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
+            <form onSubmit={handleSubmit} autoComplete="on" className="space-y-4">
               {isRegister && (
                 <>
                   <div>
@@ -136,6 +141,7 @@ export default function AuthPage({ mode = 'login' }) {
                       <input
                         type="text"
                         name="fullName"
+                        autoComplete="name"
                         required
                         value={form.fullName}
                         onChange={handleChange}
@@ -154,6 +160,7 @@ export default function AuthPage({ mode = 'login' }) {
                         <input
                           type="tel"
                           name="phone"
+                          autoComplete="tel"
                           required
                           value={form.phone}
                           onChange={handleChange}
@@ -185,6 +192,7 @@ export default function AuthPage({ mode = 'login' }) {
                       <input
                         type="text"
                         name="address"
+                        autoComplete="street-address"
                         value={form.address}
                         onChange={handleChange}
                         placeholder="Indiranagar, Bengaluru"
@@ -204,7 +212,7 @@ export default function AuthPage({ mode = 'login' }) {
                   <input
                     type="email"
                     name="email"
-                    autoComplete="off"
+                    autoComplete="email"
                     required
                     value={form.email}
                     onChange={handleChange}
@@ -223,7 +231,7 @@ export default function AuthPage({ mode = 'login' }) {
                   <input
                     type={showPass ? 'text' : 'password'}
                     name="password"
-                    autoComplete="new-password"
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
                     required
                     minLength={6}
                     value={form.password}

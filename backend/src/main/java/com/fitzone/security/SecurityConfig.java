@@ -42,12 +42,14 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> patterns = Arrays.stream(allowedOriginPatterns.split(","))
+        java.util.LinkedHashSet<String> patternSet = new java.util.LinkedHashSet<>(Arrays.stream(allowedOriginPatterns.split(","))
                 .map(String::trim)
                 .map(s -> s.replaceAll("/+$", ""))
                 .filter(s -> !s.isEmpty())
-                .toList();
-        config.setAllowedOriginPatterns(patterns);
+                .toList());
+        patternSet.add("https://gym-management-system-mu-dun.vercel.app");
+        patternSet.add("https://gym-management-system-*.vercel.app");
+        config.setAllowedOriginPatterns(List.copyOf(patternSet));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
         config.setExposedHeaders(List.of("Authorization", "Content-Disposition"));

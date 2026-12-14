@@ -205,7 +205,7 @@ class FitzoneIntegrationTests {
                 "http://[::1]:5173",
                 "http://localhost:5174",
                 "https://gym-management-system-mu-dun.vercel.app",
-                "https://gym-management-system-preview.vercel.app")) {
+                "https://gym-management-system-git-main-lucky.vercel.app")) {
             mockMvc.perform(options("/api/auth/login")
                             .header("Origin", origin)
                             .header("Access-Control-Request-Method", "POST")
