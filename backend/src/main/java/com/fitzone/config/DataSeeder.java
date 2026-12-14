@@ -74,10 +74,10 @@ public class DataSeeder implements CommandLineRunner {
             settingsRepo.save(gs);
         }
 
-        // Always ensure Admin account exists and matches Admin@123 if needed
+        // Always ensure Admin user exists and password matches Admin@123
         ensureAdminUser("Vikram Singh (Owner)", "owner@fitzone.fit", "+91 98765 43210", "Admin@123");
 
-        // Ensure standard Membership Plans exist
+        // Ensure the 5 standard Membership Plans exist
         MembershipPlan p1 = planRepo.findByNameIgnoreCase("1 Month")
                 .orElseGet(() -> createPlan("1 Month", 1, "2499.00", "Flexible monthly access with full floor and InBody scan.", false));
         MembershipPlan p3 = planRepo.findByNameIgnoreCase("3 Months")
@@ -108,7 +108,7 @@ public class DataSeeder implements CommandLineRunner {
 
         seedExercises();
 
-        // 5. Seed Members
+        // 5. Seed Members (covering Active, 7-day expiring, 3-day expiring, and Expired)
         Member m1 = createMemberWithUser("Aarav Sharma", "+91 98765 11101", "aarav@fitzone.fit",
                 "Indiranagar, Bengaluru", LocalDate.now().minusMonths(4), "+91 98765 99901", wp1, "Member@123");
         Member m2 = createMemberWithUser("Diya Patel", "+91 98765 22202", "diya@fitzone.fit",
@@ -129,7 +129,7 @@ public class DataSeeder implements CommandLineRunner {
         assignTrainer(m2, t2, "Tue / Thu / Sat • 6:00 PM", "HIIT + heavy bag rounds");
         assignTrainer(m3, t3, "Mon / Thu • 8:00 AM", "Mobility & beginner barbell fundamentals");
 
-        // 8. Attendance
+        // 8. Attendance (with 2 members currently checked in!)
         seedAttendance(m1, LocalDate.now(), LocalDateTime.now().minusHours(1), null, Attendance.Status.CHECKED_IN);
         seedAttendance(m2, LocalDate.now(), LocalDateTime.now().minusMinutes(35), null, Attendance.Status.CHECKED_IN);
         seedAttendance(m3, LocalDate.now(), LocalDateTime.now().minusHours(4), LocalDateTime.now().minusHours(3), Attendance.Status.CHECKED_OUT);
