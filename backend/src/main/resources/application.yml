@@ -46,7 +46,12 @@ fitzone:
     api-url: https://graph.facebook.com/v20.0
     phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
     access-token: ${WHATSAPP_API_TOKEN:}
+  admin:
+    name: ${ADMIN_NAME:Lucky Parmar}
+    email: ${ADMIN_EMAIL:sisodiyalucky828@gmail.com}
+    phone: ${ADMIN_PHONE:+91 88397 15938}
+    password: ${ADMIN_PASSWORD:lucky8839}
   owner:
-    name: FITZONE Gym Owner
+    name: ${OWNER_NAME:Lucky Parmar}
     email: ${OWNER_EMAIL:sisodiyalucky828@gmail.com}
-    phone: ${OWNER_PHONE:+918839715938}
+    phone: ${OWNER_PHONE:+91 88397 15938}

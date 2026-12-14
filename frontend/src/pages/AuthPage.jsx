@@ -124,7 +124,7 @@ export default function AuthPage({ mode = 'login' }) {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
               {isRegister && (
                 <>
                   <div>
@@ -157,7 +157,7 @@ export default function AuthPage({ mode = 'login' }) {
                           required
                           value={form.phone}
                           onChange={handleChange}
-                          placeholder="+91 98765 43210"
+                          placeholder="+91 98765 00000"
                           className="w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-white focus:border-orange-500 outline-none"
                         />
                       </div>
@@ -204,10 +204,11 @@ export default function AuthPage({ mode = 'login' }) {
                   <input
                     type="email"
                     name="email"
+                    autoComplete="off"
                     required
                     value={form.email}
                     onChange={handleChange}
-                    placeholder="you@fitzone.com"
+                    placeholder="Enter your email"
                     className="w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-4 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-white focus:border-orange-500 outline-none"
                   />
                 </div>
@@ -222,11 +223,12 @@ export default function AuthPage({ mode = 'login' }) {
                   <input
                     type={showPass ? 'text' : 'password'}
                     name="password"
+                    autoComplete="new-password"
                     required
                     minLength={6}
                     value={form.password}
                     onChange={handleChange}
-                    placeholder="••••••••"
+                    placeholder="Enter your password"
                     className="w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-10 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-white focus:border-orange-500 outline-none"
                   />
                   <button
@@ -255,34 +257,6 @@ export default function AuthPage({ mode = 'login' }) {
                 )}
               </button>
             </form>
-
-            {!isRegister && (
-              <div className="rounded-xl border border-zinc-200 bg-white p-4 text-xs dark:border-zinc-800 dark:bg-zinc-900/70 space-y-2">
-                <p className="font-bold text-zinc-700 dark:text-zinc-200 uppercase tracking-wider">
-                  Seeded Local Accounts (MySQL Backend)
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm((p) => ({ ...p, email: 'owner@fitzone.fit', password: 'Admin@123' }))
-                    }
-                    className="rounded-lg bg-orange-500/15 px-2.5 py-1.5 font-semibold text-orange-600 dark:text-orange-400 hover:bg-orange-500/25 cursor-pointer"
-                  >
-                    Fill Admin Login
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm((p) => ({ ...p, email: 'aarav@fitzone.fit', password: 'Member@123' }))
-                    }
-                    className="rounded-lg bg-zinc-200 px-2.5 py-1.5 font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
-                  >
-                    Fill Member Login
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>

@@ -19,3 +19,12 @@ fitzone:
     secret: test-fitzone-super-secure-hmac-256-jwt-secret-key-2026
   payment:
     gateway-secret: test-fitzone-gateway-hmac-secret-2026
+  admin:
+    name: Vikram Singh (Owner)
+    email: owner@fitzone.fit
+    phone: +91 98765 43210
+    password: Admin@123
+  owner:
+    name: FITZONE Gym Owner
+    email: owner@fitzone.fit
+    phone: +91 98765 43210

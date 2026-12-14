@@ -196,8 +196,8 @@ export default function HomePage() {
     clubName: 'Main Performance Club',
     clubAddress: '42 Velocity Square, 100ft Road, Indiranagar, Bengaluru 560038',
     clubHours: 'Mon–Sun: 5:00 AM – 11:00 PM • 24/7 Keycard Access for 6M & 12M Members',
-    clubPhone: '+91 98765 43210',
-    clubEmail: 'support@fitzone.fit',
+    clubPhone: '+91 88397 15938',
+    clubEmail: 'sisodiyalucky828@gmail.com',
   });
   const [inquiry, setInquiry] = useState({ name: '', email: '', phone: '', message: '' });
   const [sendingInquiry, setSendingInquiry] = useState(false);

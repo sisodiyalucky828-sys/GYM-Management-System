@@ -46,10 +46,10 @@ public class NotificationService {
     @Value("${fitzone.whatsapp.access-token:}")
     private String whatsappToken;
 
-    @Value("${fitzone.owner.name:FITZONE Gym Owner}")
+    @Value("${fitzone.owner.name:Lucky Parmar}")
     private String ownerName;
 
-    @Value("${fitzone.owner.email:owner@fitzone.fit}")
+    @Value("${fitzone.owner.email:sisodiyalucky828@gmail.com}")
     private String ownerEmail;
 
     public NotificationService(

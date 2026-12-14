@@ -34,6 +34,24 @@ public class DataSeeder implements CommandLineRunner {
     @Value("${fitzone.seed.demo-data:true}")
     private boolean seedDemoData;
 
+    @Value("${fitzone.admin.name:Lucky Parmar}")
+    private String adminName;
+
+    @Value("${fitzone.admin.email:sisodiyalucky828@gmail.com}")
+    private String adminEmail;
+
+    @Value("${fitzone.admin.phone:+91 88397 15938}")
+    private String adminPhone;
+
+    @Value("${fitzone.admin.password:lucky8839}")
+    private String adminPassword;
+
+    @Value("${fitzone.owner.email:sisodiyalucky828@gmail.com}")
+    private String ownerEmail;
+
+    @Value("${fitzone.owner.phone:+91 88397 15938}")
+    private String ownerPhone;
+
     public DataSeeder(
             UserRepository userRepo,
             MemberRepository memberRepo,
@@ -68,13 +86,20 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (settingsRepo.count() == 0) {
-            GymSettings gs = new GymSettings();
-            gs.setId(1L);
-            settingsRepo.save(gs);
+        GymSettings gs = settingsRepo.findById(1L).orElseGet(() -> {
+            GymSettings created = new GymSettings();
+            created.setId(1L);
+            return created;
+        });
+        if ("support@fitzone.fit".equalsIgnoreCase(gs.getClubEmail())) {
+            gs.setClubEmail(ownerEmail);
         }
+        if ("+91 98765 43210".equals(gs.getClubPhone())) {
+            gs.setClubPhone(ownerPhone);
+        }
+        settingsRepo.save(gs);
 
-        ensureAdminUser("Vikram Singh (Owner)", "owner@fitzone.fit", "+91 98765 43210", "Admin@123");
+        ensureAdminUser(adminName, adminEmail, adminPhone, adminPassword);
 
         MembershipPlan p1 = planRepo.findByNameIgnoreCase("1 Month")
                 .orElseGet(() -> createPlan("1 Month", 1, "2499.00", "Flexible monthly access with full floor and InBody scan.", false));
@@ -141,10 +166,15 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void ensureAdminUser(String fullName, String email, String phone, String rawPassword) {
-        User admin = userRepo.findAll().stream()
-                .filter(u -> u.getEmail() != null && u.getEmail().equalsIgnoreCase(email))
-                .findFirst()
-                .orElseGet(User::new);
+        User admin = userRepo.findByEmailIgnoreCase(email).orElse(null);
+        if (admin == null && !"owner@fitzone.fit".equalsIgnoreCase(email)) {
+            admin = userRepo.findByEmailIgnoreCase("owner@fitzone.fit")
+                    .filter(u -> u.getRole() == User.Role.ADMIN)
+                    .orElse(null);
+        }
+        if (admin == null) {
+            admin = new User();
+        }
         admin.setFullName(fullName);
         admin.setEmail(email);
         admin.setPhone(phone);
@@ -152,7 +182,13 @@ public class DataSeeder implements CommandLineRunner {
         if (admin.getPasswordHash() == null || !passwordEncoder.matches(rawPassword, admin.getPasswordHash())) {
             admin.setPasswordHash(passwordEncoder.encode(rawPassword));
         }
-        userRepo.save(admin);
+        User saved = userRepo.save(admin);
+
+        if (!"owner@fitzone.fit".equalsIgnoreCase(email)) {
+            userRepo.findByEmailIgnoreCase("owner@fitzone.fit")
+                    .filter(u -> u.getRole() == User.Role.ADMIN && !u.getId().equals(saved.getId()))
+                    .ifPresent(userRepo::delete);
+        }
     }
 
     private MembershipPlan createPlan(String name, int months, String price, String desc, boolean popular) {

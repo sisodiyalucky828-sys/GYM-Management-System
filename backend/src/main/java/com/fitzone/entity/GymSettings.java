@@ -13,10 +13,10 @@ public class GymSettings {
     private String clubName = "FITZONE Performance Club";
 
     @Column(name = "club_email", nullable = false, length = 150)
-    private String clubEmail = "support@fitzone.fit";
+    private String clubEmail = "sisodiyalucky828@gmail.com";
 
     @Column(name = "club_phone", nullable = false, length = 30)
-    private String clubPhone = "+91 98765 43210";
+    private String clubPhone = "+91 88397 15938";
 
     @Column(name = "club_address", nullable = false, length = 255)
     private String clubAddress = "42 Velocity Square, 100ft Road, Indiranagar, Bengaluru 560038";
